@@ -1,0 +1,50 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=19mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\title{Optimal Fault Diagnosis in Resistive Cycles}
+\author{Prepared for Yusuke Saito with OpenAI Codex}
+\date{10 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the exact numbers of nonadaptive and adaptive effective-resistance measurements needed to locate a single removed edge of a cycle with arbitrary positive resistances. Equal-resistance arcs make some terminal pairs uninformative. This yields two small-size exceptions nonadaptively and a half-periodicity obstruction adaptively.
+\end{abstract}
+
+\section{Model and statement}
+Let the cycle have $n\ge3$ edges with positive resistances $w_0,\ldots,w_{n-1}$ in cyclic order, and total $W$. One unknown edge is deleted. We may measure effective resistance between any two vertices, as in the model of Fiedorowicz and Basu~\cite{fb}, allowing adaptive queries as a separate problem.
+A terminal chord is \emph{balanced} if its two arcs each have resistance $W/2$. Call a vertex pair \emph{opposite} if both arcs have $n/2$ edges; this notion is only defined for even $n$.
+
+\paragraph{Result.}
+The nonadaptive optimum is $\lceil n/2\rceil$, plus one in precisely these cases: $n=4$ with at least one balanced opposite pair; $n=6$ with all three opposite pairs balanced.
+The adaptive optimum is $\lceil\log_2 n\rceil$, plus one precisely when $n$ is a power of two and $w_i=w_{i+n/2}$ for all $i$ (indices modulo $n$). The same results hold if no failure is allowed as an additional possibility.
+
+\section{Reduction and adaptive optimum}
+Let the sums on a query's two arcs be $A,B$. After deletion the surviving path is the other arc, so the measurement is $A$ or $B$; if $A=B$ it says nothing about the location. In the healthy case the measured value is $AB/(A+B)$, strictly below each of $A,B$. A first informative measurement therefore recognizes the healthy case at no extra worst-case cost.
+
+After the first informative query, the candidates form a proper contiguous block of edges. When the block has $m\ge2$ edges, its prefix and suffix of length $\lfloor m/2\rfloor$ are disjoint and their combined resistance is strictly below $W$. They cannot both be balanced arcs of the full cycle. Testing an informative one splits the candidates into blocks whose sizes differ by at most one. Thus a proper block of $m$ candidates can be resolved in precisely $\lceil\log_2m\rceil$ more measurements, the lower bound following because each informative measurement has at most two outcomes among fault locations.
+
+For odd $n$, some arc of $\lfloor n/2\rfloor$ edges is informative: the average resistance of its $n$ cyclic translates is $\lfloor n/2\rfloor W/n$, not $W/2$. For even $n=2k$, all $k$-edge arcs have resistance $W/2$ exactly when $w_i=w_{i+k}$ for all $i$, by subtracting successive arc sums and using their average. If this fails we can first split evenly. Otherwise an informative $(k-1)$-edge arc exists by averaging, and the best first split has sizes $k-1,k+1$. A binary decision tree needs at least $\lceil\log_2(k+1)\rceil$ further levels on its larger branch, and the proper-block construction achieves it. Hence the total is $1+\lceil\log_2(k+1)\rceil$, which is one above $\lceil\log_2 n\rceil$ only for powers of two.
+
+\section{Nonadaptive optimum}
+Two edges adjacent to a vertex not queried as an endpoint have identical outcomes in all queries. Thus all $n$ vertices must be endpoints of informative queries and at least $\lceil n/2\rceil$ queries are necessary.
+
+Place the vertices on a circle by cumulative resistance, scaled to circumference $W$. Balanced chords connect antipodal points, so each vertex has at most one balanced partner and any two balanced chords cross. If their endpoints are the sorted cyclic vertices $s_0,\ldots,s_{2r-1}$, the only pairing in which every pair of chords crosses pairs $s_i$ with $s_{i+r}$. Indeed each chord leaves one endpoint of every other chord on each side and therefore separates the remaining $2r-2$ endpoints equally. Hence all possible patterns can be covered by iterating over even subsets of vertices.
+
+Here is a construction for even $n\ge10$ and odd $n\ge11$. Put $k=\lceil n/2\rceil$. Label the first $k$ vertices $0,\ldots,k-1$. Place the second endpoint of each of the $k$ queries in the remaining block, in some order $\pi$ of those labels. For odd $n$, use the last vertex twice, i.e., merge the last two slots. Each interval between endpoints has an outcome signature encoded by the set of open query labels: across the first block the sets are prefixes of the first order; across the second block they are complements of prefixes of $\pi$. Ignoring the shared initial/final circular gap, they are distinct if no nonempty proper prefix of $\pi$ is a suffix of the first order. Merging two slots only deletes one gap and its signature.
+
+In the second block choose the first entry $j$ in $\{1,2\}$ avoiding the one possible forbidden partner of its vertex. Put label $0$ at the second or third slot, choosing an allowed one. These slots are distinct physical vertices, and $0$ has at most one forbidden partner. If $0$ goes third, fill the intervening slot with any remaining allowed label, possible because $k\ge5$. A prefix before $0$ has length at most two, contains $j\le2$, and is not a suffix when $k\ge5$. A proper prefix after $0$ cannot be a suffix because it contains $0$.
+
+Fill the remaining slots by a matching of labels to allowed positions. In the even case there are at least two remaining slots, each forbidding at most one label and no two forbidding the same label. Any singleton has a neighbor, and any pair's combined neighbors are all remaining labels. In the odd case there are at least three slots. A set of at most two slots has at least the required number of neighbors; a group of at least three includes two distinct physical vertices, whose allowed sets together cover all labels. Hall's theorem~\cite{hall} now supplies a matching. Thus no query is balanced and the outcome signatures distinguish all $n$ positions.
+
+For $3\le n\le6$, the supplied exact checker enumerates even endpoint subsets for balanced patterns and all eligible query sets starting at the endpoint lower bound; it obtains precisely the exceptions stated above. For $7\le n\le9$ it checks the block construction for every pattern by enumerating all $k!$ orders. The checks use just interval membership for the combinatorial proof. Separately, evaluating the surviving path directly and optimizing adaptive subproblems with memoization reproduces the results for every weight word over $\{1,2\}$ through size 8. The combinatorial finite steps do not assume only such weights.
+
+\paragraph{Prior work and scope.}
+Harvey et al.~\cite{optical} obtain the ring bound for optical probes without the balance restriction. Fiedorowicz and Basu~\cite{fb} study effective-resistance measurements on complete multipartite graphs and propose other graph families and adaptive analysis. We did not find the weighted exceptions above in a targeted search, but do not claim priority or general solutions beyond the exact single-open-fault cycle model. This note is unrefereed. OpenAI Codex assisted in the proof, code and exposition.
+
+\begin{thebibliography}{3}
+\bibitem{fb} B. Fiedorowicz and A. Basu, \emph{Identifying faulty edges in resistive electrical networks}, arXiv:2512.23527v3 (2026). \url{https://arxiv.org/abs/2512.23527}
+\bibitem{optical} N. J. A. Harvey et al., \emph{Non-Adaptive Fault Diagnosis for All-Optical Networks}. \url{https://people.csail.mit.edu/mip/papers/nonadapt/nonadapt.pdf}
+\bibitem{hall} P. Hall, On representatives of subsets, \emph{J. London Math. Soc.} 10 (1935), 26--30.
+\end{thebibliography}
+\end{document}
